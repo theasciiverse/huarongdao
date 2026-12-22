@@ -11,3 +11,4 @@ Makefile
 stamp-h1
 .deps/
 !asciiverse/config.h
+build/

@@ -124,6 +124,13 @@ Bookmark::init(const string& fn0)
 	const char* xdg = getenv("XDG_DATA_HOME");
 	const char* home = getenv("HOME");
 	string dir;
+#ifdef _WIN32
+	/* Asciiverse: on Windows, %APPDATA%\hrd */
+	const char* appdata = getenv("APPDATA");
+	if (appdata && appdata[0])
+		dir = string(appdata) + "/hrd";
+	else
+#endif
 	if (xdg && xdg[0] == '/')
 		dir = string(xdg) + "/hrd";
 	else if (home && home[0])

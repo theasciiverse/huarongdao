@@ -59,8 +59,9 @@ commits with his name and the Debian dates, tagged `debian/0.1-3`:
 - `asciiverse/package.sh`: one archive per target with `hrd`, the man
   page, COPYING, README and this file.
 - `.github/workflows/release.yml`: static Linux in Alpine (x86_64,
-  aarch64) and macOS (x86_64, arm64), plus SHA256SUMS, on a tag. No
-  Windows build: bookmarks use `mmap()` and `fcntl()` record locks.
+  aarch64), macOS (x86_64, arm64, both on the Intel runner, since the
+  arm64 runners were often not available) and Windows (x64, ARM64), plus
+  SHA256SUMS, on a tag.
 - `asciiverse/record-preview.py`: records `asciiverse/huarongdao.cast`;
   a driver reads the pieces' numbers from the screen, finds a shortest
   solution (116 one-cell moves) by breadth-first search and plays it to
@@ -83,3 +84,18 @@ here.
 - **How to play it, at the top of README.** A short note on installing and
   starting it with av, or from a release archive; the original text follows
   unchanged.
+
+## Windows (since 0.1-av.2)
+
+- Windows x64 and ARM64 (`x86_64-pc-windows-gnu`, `aarch64-pc-windows-gnu`,
+  `huarongdao-<target>.zip` with `hrd.exe`): built in MSYS2 with clang
+  against PDCurses 3.9 (`asciiverse/win-pdcurses.sh`, pinned by its
+  commit), which draws in the Windows console, linked statically.
+- `asciiverse/win/sys/mman.h` stands in for `<sys/mman.h>` and gives the
+  bookmarks what they use: `mmap()`/`munmap()` of the whole file through
+  a Windows file mapping, the whole-file `fcntl(F_SETLK)` record locks
+  through `LockFileEx` (without waiting, as `F_SETLK` does), and a
+  `mkdir()` that takes the Unix mode. `asciiverse/win-compat.h` (included
+  first) covers the rest of what MinGW's C library lacks.
+- `bookmark.cc`: on Windows the bookmarks are in `%APPDATA%\hrd\bookmark`
+  (under `_WIN32` only; elsewhere as before).

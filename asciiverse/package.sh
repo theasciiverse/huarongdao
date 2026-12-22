@@ -8,6 +8,11 @@ cd "$(dirname "$0")/.."
 target="$1"
 stage=stage/huarongdao
 rm -rf "$stage" && mkdir -p "$stage" dist
-cp out/hrd out/hrd.6 COPYING README PATCHES.md "$stage/"
-tar -czf "dist/huarongdao-$target.tar.gz" -C "$stage" .
+if [ -f out/hrd.exe ]; then
+  cp out/hrd.exe out/hrd.6 COPYING README PATCHES.md "$stage/"
+  (cd "$stage" && zip -qr "../../dist/huarongdao-$target.zip" .)
+else
+  cp out/hrd out/hrd.6 COPYING README PATCHES.md "$stage/"
+  tar -czf "dist/huarongdao-$target.tar.gz" -C "$stage" .
+fi
 ls dist
